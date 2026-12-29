@@ -2,7 +2,43 @@
 
 App de bureau pour étudiant, sur Mac et Windows : cours, révisions, tâches, habitudes, budget, notes, santé et objectifs. Tout reste sur l'ordinateur.
 
-**Pour l'installer : [le guide](INSTALLER.md).**
+## Installer
+
+Télécharge le fichier pour ton ordinateur sur la [page de la dernière version](https://github.com/lucaslle/Astrolabe/releases/latest). Au premier lancement, un avertissement s'affiche, car l'app n'a pas de certificat payant.
+
+**Mac** (puce Apple, macOS 13.3 ou plus récent)
+
+1. Ouvre le fichier `.dmg` et glisse **Astrolabe** dans **Applications**.
+2. Ouvre l'app. Le Mac refuse : ferme le message.
+3. Va dans **Réglages Système**, **Confidentialité et sécurité**, puis clique sur **Ouvrir quand même**.
+
+**Windows**
+
+1. Ouvre le fichier `-setup.exe`.
+2. Si Windows affiche un avertissement, clique sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+
+Un souci ? [Le guide détaillé](INSTALLER.md) explique chaque étape.
+
+## Utiliser
+
+À la première ouverture, donne ton prénom, choisis un thème, puis pars de zéro ou regarde l'app avec des exemples. Un bandeau permet de les effacer d'un clic.
+
+| Écran | Ce que tu y fais |
+|---|---|
+| **Aujourd'hui** | Coche tes habitudes, tes tâches et tes révisions. Chaque étape rapproche le voilier du phare. |
+| **Mémoire** | Écris des notes, relie-les entre elles, et cherche dans toute l'app. |
+| **Études** | Ajoute tes matières, tes notes et tes partiels. L'app répartit les chapitres à réviser jusqu'à la veille. |
+| **Calendrier** | Clique sur un jour pour voir ce qui est prévu ou ajouter un rendez-vous. |
+| **Budget** | Note tes dépenses et tes entrées, et mets de l'argent de côté. L'app calcule ce qu'il te reste par jour. |
+| **Santé et objectifs** | Suis ton sommeil, l'eau et le sport, et découpe tes objectifs en étapes. |
+| **Mon compte** (le rond en haut à droite) | Change ton prénom, ton thème ou le mode sombre, et gère tes données. |
+
+- **Modifier ou supprimer** : clique sur le crayon. Après une suppression, **Annuler** reste affiché en bas.
+- **Décaler une révision** : clique sur **Reporter**, le chapitre passe à un autre jour.
+- **Gagner des milles** : une habitude en rapporte 10, une tâche 15, un chapitre 20 et une étape d'objectif 50. Tous les 500, tu montes en grade, de Moussaillon à Amiral.
+- **Enregistrer** : c'est automatique. L'app garde aussi une sauvegarde par jour, à restaurer depuis **Mon compte**.
+- **Changer d'ordinateur** : **Exporter** sur l'ancien, **Importer** sur le nouveau, dans **Mon compte**. Ça marche entre Mac et Windows.
+- **Mettre à jour** : l'app te prévient quand une nouvelle version sort. Rien ne s'installe sans ton accord.
 
 ## Développer
 
