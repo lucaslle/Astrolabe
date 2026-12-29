@@ -60,7 +60,8 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - os: macos-latest
+          # Intel machine building for Apple chips: the queue for the Apple ones is often too long.
+          - os: macos-26-intel
             target: aarch64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
