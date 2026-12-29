@@ -7,6 +7,7 @@ import type { App, Screen } from '../state';
 import { NOTE_KINDS, THEMES } from '../theme';
 import { linkedNotes, matches } from '../logic/notes';
 import { read } from './events';
+import { Logo } from './Icons';
 
 const TABS: [Screen, string][] = [
   ['jour', "Aujourd'hui"],
@@ -266,11 +267,7 @@ export const Hero = ({ app, voyage }: { app: App; voyage: Voyage }) => {
 
       <header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 16px 0 24px">
         <div style="display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; flex: 1 1 110px">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 2v14H3z" fill="#FFFFFF" />
-            <path d="M13 6l7 10h-7z" fill={ui.acc} />
-            <path d="M2 18h20l-4 4H6z" fill="#FFFFFF" />
-          </svg>
+          <Logo />
           <span>Astrolabe</span>
         </div>
         <nav aria-label="Rubriques" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-radius: 18px; background: rgba(8,12,40,.45)">
