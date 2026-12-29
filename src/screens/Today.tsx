@@ -247,7 +247,7 @@ export const Today = ({ app, plan }: { app: App; plan: Plan }) => {
         </div>
         {noToday && <p class="muted flat">Rien de prévu aujourd'hui.</p>}
       </section>
-      <section class="card" style="flex: 1 1 380px; background: var(--black); color: #FFFFFF; justify-content: space-between; gap: 16px">
+      <section class="card on-dark" style="flex: 1 1 380px; background: var(--black); color: #FFFFFF; justify-content: space-between; gap: 16px">
         <div class="between baseline">
           <h2 class="title">{ui.rank}</h2>
           <span style="color: #B9BECC">Niveau {ui.level}</span>

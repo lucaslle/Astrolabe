@@ -233,7 +233,7 @@ export const Studies = ({ app, plan }: { app: App; plan: Plan }) => {
           </p>
         )}
       </section>
-      <section class="card" style="flex: 1 1 340px; background: var(--deep); color: #FFFFFF; gap: 18px">
+      <section class="card on-dark" style="flex: 1 1 340px; background: var(--deep); color: #FFFFFF; gap: 18px">
         <h2 class="title">Prochains partiels</h2>
         {ui.exams.map((x, i) => (
           <div key={i} style="display: flex; flex-direction: column; gap: 8px">

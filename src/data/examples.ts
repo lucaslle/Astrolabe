@@ -3,6 +3,15 @@ import { toggleChapter, toggleHabit, toggleStep, toggleTask } from '../logic/poi
 import { ICONS, PASTELS } from '../theme';
 import { type Data, emptyData, type EventType } from './model';
 
+/**
+ * Starts again from nothing, keeping the profile, the look and every id already given.
+ * The budget categories stay too, unless they are the ones of the examples.
+ */
+export const wipe = ({ cats, profile, settings, nextId }: Data): Data => {
+  const empty = emptyData();
+  return { ...empty, cats: settings.examples ? empty.cats : cats, profile, settings: { ...settings, examples: false }, nextId };
+};
+
 /** Replaces everything but the profile and the settings with a student's life around `today`. */
 export const withExamples = (data: Data, today: Day): Data => {
   let nextId = 100;
@@ -62,7 +71,7 @@ export const withExamples = (data: Data, today: Day): Data => {
 
   const health = Object.fromEntries([7, 6.5, 8, 7.5, 6, 7, 7.5].map((sleep, i) => [addDays(today, i - 6), { sleep, water: i === 6 ? 5 : 6, sport: i === 4 || i === 6 }]));
 
-  let next: Data = { ...data, nextId, habits, tasks, notes, events, subjects, exams, cats, expenses, incomes, pots, goals, health, points: {} };
+  let next: Data = { ...data, settings: { ...data.settings, examples: true }, nextId, habits, tasks, notes, events, subjects, exams, cats, expenses, incomes, pots, goals, health, points: {} };
   HABITS.forEach(([, , week], k) => [...week].forEach((on, i) => { if (on === '1') next = toggleHabit(next, habits[k].id, addDays(today, i - 6)); }));
   next = toggleTask(next, tasks[0].id, today);
   for (const [k, chapter, offset] of [[0, 1, -3], [0, 2, -1], [1, 1, -2]]) next = toggleChapter(next, exams[k].id, chapter, addDays(today, offset));

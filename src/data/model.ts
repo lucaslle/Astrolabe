@@ -1,6 +1,6 @@
 import { bool, type Checked, day, isObject, list, number, object, oneOf, optional, orNull, record, text, time, whole } from './check';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const id = whole();
 const chapters = record((key) => whole(1)(Number(key)), day);
@@ -10,7 +10,8 @@ const checkData = object({
   /** Always above every id in use, so an id is never given twice. */
   nextId: id,
   profile: object({ name: text, school: text, course: text, color: text }),
-  settings: object({ theme: oneOf('soleil', 'lagon', 'foret', 'cerisier', 'aurore'), mode: oneOf('clair', 'sombre', 'auto') }),
+  /** `examples`: the data shown is the sample student life. */
+  settings: object({ theme: oneOf('soleil', 'lagon', 'foret', 'cerisier', 'aurore'), mode: oneOf('clair', 'sombre', 'auto'), examples: bool }),
   /** `days`: every day the habit was ticked. */
   habits: list(object({ id, name: text, icon: text, color: text, days: list(day) })),
   tasks: list(object({ id, name: text, createdOn: day, doneOn: orNull(day) })),
@@ -44,7 +45,7 @@ export const emptyData = (): Data => ({
   schemaVersion: SCHEMA_VERSION,
   nextId: 6,
   profile: { name: '', school: '', course: '', color: 'var(--p5)' },
-  settings: { theme: 'soleil', mode: 'auto' },
+  settings: { theme: 'soleil', mode: 'auto', examples: false },
   habits: [], tasks: [], events: [], subjects: [], exams: [],
   cats: [
     { id: 1, name: 'Logement', max: null, color: '#6F7BF0' },
@@ -64,6 +65,7 @@ const MIGRATIONS: Record<number, (old: Raw) => Raw> = {
     const fresh = emptyData();
     return { ...fresh, schemaVersion: 2, profile: { ...fresh.profile, ...(isObject(old.profile) ? old.profile : {}) } };
   },
+  2: (old) => ({ ...old, schemaVersion: 3, settings: { ...(isObject(old.settings) ? old.settings : {}), examples: false } }),
 };
 
 /** Reads the text of a data file, or throws an error written for the user. */

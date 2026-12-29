@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { withExamples } from '../data/examples';
+import { wipe, withExamples } from '../data/examples';
 import { type Data, emptyData, parseData } from '../data/model';
 import { sample } from '../data/sample';
 import { freePlace } from './capture';
@@ -97,6 +97,17 @@ test('place 30 notes sans jamais les superposer', () => {
   const notes: { x: number; y: number }[] = [];
   for (let i = 0; i < 30; i++) notes.push(freePlace(notes));
   expect(new Set(notes.map((n) => `${n.x} ${n.y}`)).size).toBe(30);
+});
+
+test('effacer les exemples rend une app vide, sans leurs limites de budget', () => {
+  const data = { ...examples(), profile: sample().profile };
+  expect(data.settings.examples).toBe(true);
+  expect(wipe(data)).toEqual({ ...emptyData(), profile: sample().profile, nextId: data.nextId });
+});
+
+test('tout vider garde les catégories de l\'utilisateur', () => {
+  const data = { ...sample(), cats: [{ id: 1, name: 'Livres', max: 30, color: '' }] };
+  expect(wipe(data)).toEqual({ ...emptyData(), cats: data.cats, profile: data.profile, nextId: data.nextId });
 });
 
 test('compte les étapes du voyage du jour', () => {

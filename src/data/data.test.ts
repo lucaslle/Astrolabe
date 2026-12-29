@@ -33,6 +33,12 @@ test('migre les données de la version 1 sans perdre le prénom', () => {
   expect(data).toEqual({ ...emptyData(), profile: { ...emptyData().profile, name: 'Zoé' } });
 });
 
+test('migre les données de la version 2, sans les prendre pour des exemples', () => {
+  const { settings, ...rest } = sample();
+  const old = { ...rest, schemaVersion: 2, settings: { theme: settings.theme, mode: settings.mode } };
+  expect(parseData(JSON.stringify(old))).toEqual(sample());
+});
+
 test.each([
   ['une date impossible', { tasks: [{ id: 6, name: 'x', createdOn: '2027-02-29', doneOn: null }] }],
   ['une heure impossible', { events: [{ id: 6, name: 'x', date: '2027-01-14', time: '24:00', type: 'perso', note: null }] }],

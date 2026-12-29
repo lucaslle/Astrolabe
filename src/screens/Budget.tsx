@@ -177,7 +177,7 @@ export const Budget = ({ app }: { app: App }) => {
           </button>
         </div>
       </section>
-      <section class="card" style="flex: 1 1 380px; background: var(--deep); color: #FFFFFF; gap: 14px">
+      <section class="card on-dark" style="flex: 1 1 380px; background: var(--deep); color: #FFFFFF; gap: 14px">
         {ui.hasPot && (
           <>
             <div class="between">

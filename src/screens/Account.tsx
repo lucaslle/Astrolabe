@@ -1,21 +1,19 @@
 import { useState } from 'preact/hooks';
-import { withExamples } from '../data/examples';
-import { type Data, emptyData } from '../data/model';
+import { wipe, withExamples } from '../data/examples';
+import type { Data } from '../data/model';
 import { plural } from '../logic/format';
 import type { App } from '../state';
-import { COLOR_NAMES, PASTELS, type ThemeId, THEMES } from '../theme';
+import { COLOR_NAMES, PASTELS } from '../theme';
 import { DataTools, type Replace } from '../ui/DataTools';
 import { read, submit } from '../ui/events';
 import { Confirm } from '../ui/Modal';
+import { ThemePicker } from '../ui/ThemePicker';
 
 const MODES: [Data['settings']['mode'], string][] = [
   ['clair', 'Clair'],
   ['sombre', 'Sombre'],
   ['auto', 'Comme mon appareil'],
 ];
-
-/** Keeps the budget categories, the profile, the settings and every id already given. */
-const wipe = ({ cats, profile, settings, nextId }: Data): Data => ({ ...emptyData(), cats, profile, settings, nextId });
 
 export const Account = ({ app, onReplace }: { app: App; onReplace: Replace }) => {
   const { data, today, change, changeWithUndo } = app;
@@ -37,23 +35,6 @@ export const Account = ({ app, onReplace }: { app: App; onReplace: Replace }) =>
       fg: mode === id ? 'var(--onink)' : 'var(--ink)',
       pick: () => change((d) => ({ ...d, settings: { ...d.settings, mode: id } })),
     })),
-    themes: (Object.keys(THEMES) as ThemeId[]).map((id) => {
-      const { name, gold, sun, hill, base, acc } = THEMES[id];
-      return {
-        name,
-        on: id === theme,
-        state: id === theme ? 'Actif' : '',
-        ring: id === theme ? 'inset 0 0 0 3px var(--ink)' : 'none',
-        a: gold[0],
-        b: gold[1],
-        c: gold[2],
-        sun,
-        hill,
-        base,
-        acc,
-        pick: () => change((d) => ({ ...d, settings: { ...d.settings, theme: id } })),
-      };
-    }),
     meInitial: (draft.name.trim()[0] ?? '?').toUpperCase(),
     meColor: draft.color,
     meName: draft.name,
@@ -101,34 +82,7 @@ export const Account = ({ app, onReplace }: { app: App; onReplace: Replace }) =>
             ))}
           </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px">
-          {ui.themes.map((h, i) => (
-            <button
-              type="button"
-              key={i}
-              class="tile"
-              onClick={h.pick}
-              aria-pressed={h.on}
-              style={`border: 0; border-radius: 20px; padding: 8px 8px 12px; background: var(--soft); box-shadow: ${h.ring}; text-align: left; display: flex; flex-direction: column; gap: 10px`}
-            >
-              <svg viewBox="0 0 200 120" aria-hidden="true" style="width: 100%; display: block; border-radius: 14px">
-                <rect width="200" height="120" fill={h.a} />
-                <rect y="42" width="200" height="40" fill={h.b} />
-                <circle cx="118" cy="62" r="17" fill={h.sun} />
-                <path d="M0 84V70L36 56L70 72L112 60L150 76L200 58V84Z" fill={h.hill} opacity=".75" />
-                <rect y="82" width="200" height="38" fill={h.base} />
-                <rect y="82" width="200" height="5" fill={h.c} />
-                <path d="M66 58v36H46z" fill="#FFFFFF" />
-                <path d="M69 66l17 28H69z" fill={h.acc} />
-                <path d="M42 97h50l-8 9H50z" fill="#FFFFFF" />
-              </svg>
-              <span style="padding: 0 6px; display: flex; justify-content: space-between; gap: 6px">
-                <span style="font-weight: 600">{h.name}</span>
-                <span class="small muted">{h.state}</span>
-              </span>
-            </button>
-          ))}
-        </div>
+        <ThemePicker theme={theme} onPick={(id) => change((d) => ({ ...d, settings: { ...d.settings, theme: id } }))} />
       </section>
       <form class="card" onSubmit={ui.saveMe} style="flex: 999 1 560px; gap: 16px">
         <h2 class="title">Profil</h2>

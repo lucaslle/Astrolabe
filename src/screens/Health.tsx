@@ -123,7 +123,7 @@ export const Health = ({ app }: { app: App }) => {
 
   return (
     <main class="cards">
-      <section class="card" style="flex: 2 1 460px; background: var(--deep); color: #FFFFFF; gap: 20px">
+      <section class="card on-dark" style="flex: 2 1 460px; background: var(--deep); color: #FFFFFF; gap: 20px">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
           <div>
             <h2 class="title">Sommeil</h2>

@@ -10,10 +10,12 @@ import { Studies } from './screens/Studies';
 import { Today } from './screens/Today';
 import { useAstrolabe } from './state';
 import { CaptureBar } from './ui/Capture';
+import { ExamplesNote } from './ui/ExamplesNote';
 import { DataTools } from './ui/DataTools';
 import { EditDialog } from './ui/EditDialog';
 import { Hero } from './ui/Hero';
 import { Cross } from './ui/Icons';
+import { Welcome } from './ui/Welcome';
 
 const useDarkDevice = () => {
   const [query] = useState(() => matchMedia('(prefers-color-scheme: dark)'));
@@ -27,7 +29,7 @@ const useDarkDevice = () => {
 };
 
 export const App = () => {
-  const { app, blocked, saveError, editing, toast, closeToast, closeEditor, replaceAll } = useAstrolabe();
+  const { app, blocked, isFirstRun, today, start, saveError, editing, toast, closeToast, closeEditor, replaceAll } = useAstrolabe();
   const deviceDark = useDarkDevice();
 
   if (blocked) return (
@@ -39,9 +41,9 @@ export const App = () => {
       </main>
     </div>
   );
-  if (!app) return null;
+  if (!app) return isFirstRun ? <Welcome today={today} dark={deviceDark} onStart={start} /> : null;
 
-  const { data, today, view } = app;
+  const { data, view } = app;
   const { theme, mode } = data.settings;
   const dark = mode === 'sombre' || (mode === 'auto' && deviceDark);
   const plan = planRevisions(data, today);
@@ -61,6 +63,7 @@ export const App = () => {
         <Hero app={app} voyage={voyageOf(data, plan.sessions, today)} />
         {saveError && <p class="warning" role="alert">Ta dernière modification n'a pas pu être enregistrée. {saveError}</p>}
         <CaptureBar app={app} />
+        {data.settings.examples && <ExamplesNote app={app} />}
         {screens[view.screen]()}
       </div>
       {editing && <EditDialog key={`${editing.list}-${editing.id}`} app={app} editing={editing} onClose={closeEditor} />}

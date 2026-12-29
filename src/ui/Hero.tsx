@@ -131,6 +131,7 @@ export const Hero = ({ app, voyage }: { app: App; voyage: Voyage }) => {
 
   return (
     <section
+      class="on-dark"
       aria-label="Astrolabe"
       style={`position: relative; min-height: ${ui.heroH}; border-radius: 28px; overflow: hidden; background: ${ui.base}; color: #FFFFFF; display: flex; flex-direction: column`}
     >

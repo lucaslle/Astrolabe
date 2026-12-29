@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { type Data, emptyData, parseData } from './data/model';
+import { type Data, parseData } from './data/model';
 import { load, replace, save } from './data/storage';
 import { type Day, dayOf, type Month, watchDay } from './logic/days';
 import type { EditList } from './logic/edit';
@@ -27,6 +27,7 @@ export const textOf = (error: unknown) => (error instanceof Error ? error.messag
 export const useAstrolabe = () => {
   const [data, setData] = useState<Data | null>(null);
   const [blocked, setBlocked] = useState('');
+  const [isFirstRun, setIsFirstRun] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [today, setToday] = useState(() => dayOf(new Date()));
   const [view, setView] = useState<View>({ screen: 'jour', openNote: null, filter: 'Tout', query: '', month: null, picked: null, budgetMonth: null });
@@ -43,10 +44,16 @@ export const useAstrolabe = () => {
   useEffect(() => {
     load().then((loaded) => {
       if (loaded.status === 'ready') set(parseData(loaded.text));
-      else if (loaded.status === 'empty') set(emptyData());
+      else if (loaded.status === 'empty') setIsFirstRun(true);
       else setBlocked(loaded.setAside ? `Ton fichier de données est illisible. Il a été mis de côté sous le nom « ${loaded.setAside} », rien n'est effacé.` : 'Ton fichier de données a disparu, mais il reste des sauvegardes.');
     }).catch((error) => setBlocked(textOf(error)));
   }, []);
+
+  const persist = (next: Data) => save(next).then(() => setSaveError(''), (error) => setSaveError(textOf(error)));
+  const start = (first: Data) => {
+    set(first);
+    void persist(first);
+  };
 
   const change = useCallback((edit: (data: Data) => Data) => {
     const before = latest.current;
@@ -55,7 +62,7 @@ export const useAstrolabe = () => {
     if (next === before) return;
     set(next);
     setToast(null);
-    save(next).then(() => setSaveError(''), (error) => setSaveError(textOf(error)));
+    void persist(next);
   }, []);
 
   const changeWithUndo = (edit: (data: Data) => Data, text: string) => {
@@ -75,5 +82,5 @@ export const useAstrolabe = () => {
   const show = (patch: Partial<View>) => setView((v) => ({ ...v, ...patch }));
   const edit = (list: EditList, id: number | null = null, date = today) => setEditing({ list, id, date });
   const app: App | null = data && { data, today, view, show, change, changeWithUndo, edit };
-  return { app, blocked, saveError, editing, toast, closeToast: () => setToast(null), closeEditor: () => setEditing(null), replaceAll };
+  return { app, blocked, isFirstRun, today, start, saveError, editing, toast, closeToast: () => setToast(null), closeEditor: () => setEditing(null), replaceAll };
 };
