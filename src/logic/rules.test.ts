@@ -48,11 +48,11 @@ test.each([
   [['2027-01-14', '2027-01-13', '2027-01-11'], 2],
   [['2027-01-12'], 0],
 ])('série de %j', (days, streak) => {
-  expect(streakOf({ id: 1, name: '', icon: '', color: '', days }, TODAY)).toBe(streak);
+  expect(streakOf(days, TODAY)).toBe(streak);
 });
 
 test('la série passe la fin de l\'année', () => {
-  expect(streakOf({ id: 1, name: '', icon: '', color: '', days: ['2026-12-30', '2026-12-31', '2027-01-01'] }, '2027-01-01')).toBe(3);
+  expect(streakOf(['2026-12-30', '2026-12-31', '2027-01-01'], '2027-01-01')).toBe(3);
 });
 
 test('une tâche reste jusqu\'à ce qu\'elle soit faite, puis part le lendemain', () => {

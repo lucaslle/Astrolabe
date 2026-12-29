@@ -1,5 +1,6 @@
 import type { Data, EventType, Subject } from '../data/model';
 import { addDays, type Day, dayText, isDay, makeDay, MONTHS, WEEKDAYS, weekdayOf } from './days';
+import { PASTELS } from '../theme';
 import { capitalize, mentions, plain } from './text';
 
 /** What a typed line means, with the `label` shown before the user confirms. */
@@ -96,9 +97,15 @@ export const understand = (typed: string, data: Data, today: Day): Capture | nul
   return { kind: 'note', title, body, label: 'Mémoire, Idées' };
 };
 
-const PASTELS = ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p4)', 'var(--p5)', 'var(--p6)'];
-/** Free places in the constellation, reused in turn. */
-const PLACES = [[60, 14], [32, 52], [66, 56], [90, 84], [58, 57], [30, 94], [92, 34], [8, 62]];
+/** The freest place in the constellation, in % of the map, which is about twice as wide as tall. */
+export const freePlace = (notes: { x: number; y: number }[]) => {
+  let best = { x: 60, y: 14, free: notes.length ? -1 : Infinity };
+  for (let x = 8; x <= 92; x += 7) for (let y = 8; y <= 88; y += 8) {
+    const free = Math.min(...notes.map((n) => Math.hypot((n.x - x) * 2, n.y - y)));
+    if (notes.length && free > best.free) best = { x, y, free };
+  }
+  return { x: best.x, y: best.y };
+};
 
 /** Files a captured line in the data. */
 export const fileCapture = (data: Data, capture: Capture, today: Day): Data => {
@@ -122,9 +129,7 @@ export const fileCapture = (data: Data, capture: Capture, today: Day): Data => {
       return { ...next, events: [...data.events, { id, name: capture.name, date: capture.date, time: capture.time, type: capture.type, note: cited(capture.name)[0] ?? null }] };
     case 'task':
       return { ...next, tasks: [...data.tasks, { id, name: capture.name, createdOn: today, doneOn: null }] };
-    case 'note': {
-      const [x, y] = PLACES[data.notes.length % PLACES.length];
-      return { ...next, notes: [...data.notes, { id, title: capture.title, body: capture.body, kind: 'Idées', x, y, links: cited(capture.body), about: null }] };
-    }
+    case 'note':
+      return { ...next, notes: [...data.notes, { id, title: capture.title, body: capture.body, kind: 'Idées', ...freePlace(data.notes), links: cited(capture.body), about: null }] };
   }
 };

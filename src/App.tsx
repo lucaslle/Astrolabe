@@ -1,117 +1,78 @@
 import { useEffect, useState } from 'preact/hooks';
-import { backupLabel } from './data/dates';
-import { type Data, emptyData, parseData } from './data/model';
-import { exportData, listBackups, load, openFolder, pickImport, readBackup, replace, save } from './data/storage';
+import { planRevisions } from './logic/revision';
+import { voyageOf } from './logic/voyage';
+import { Account } from './screens/Account';
+import { Budget } from './screens/Budget';
+import { Calendar } from './screens/Calendar';
+import { Health } from './screens/Health';
+import { Memory } from './screens/Memory';
+import { Studies } from './screens/Studies';
+import { Today } from './screens/Today';
+import { useAstrolabe } from './state';
+import { CaptureBar } from './ui/Capture';
+import { DataTools } from './ui/DataTools';
+import { EditDialog } from './ui/EditDialog';
+import { Hero } from './ui/Hero';
+import { Cross } from './ui/Icons';
 
-type Pending = { data: Data; kind: 'import' | 'restauration'; from: string };
-
-const textOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const useDarkDevice = () => {
+  const [query] = useState(() => matchMedia('(prefers-color-scheme: dark)'));
+  const [dark, setDark] = useState(query.matches);
+  useEffect(() => {
+    const update = () => setDark(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return dark;
+};
 
 export const App = () => {
-  const [data, setData] = useState<Data | null>(null);
-  const [blocked, setBlocked] = useState('');
-  const [backups, setBackups] = useState<string[]>([]);
-  const [pending, setPending] = useState<Pending | null>(null);
-  const [info, setInfo] = useState('');
-  const [error, setError] = useState('');
+  const { app, blocked, saveError, editing, toast, closeToast, closeEditor, replaceAll } = useAstrolabe();
+  const deviceDark = useDarkDevice();
 
-  const attempt = async (job: () => Promise<string | void>) => {
-    setError('');
-    setInfo('');
-    try {
-      setInfo((await job()) ?? '');
-    } catch (e) {
-      setError(textOf(e));
-    }
-    setBackups(await listBackups().catch(() => []));
+  if (blocked) return (
+    <div class={deviceDark ? 'cap t-soleil sombre' : 'cap t-soleil'}>
+      <main class="card" style="max-width: 720px; margin: 24px auto; gap: 16px">
+        <h1 class="dialog-title">Tes données ne peuvent pas s'ouvrir</h1>
+        <p class="flat" role="alert">{blocked}</p>
+        <DataTools lost onReplace={replaceAll} />
+      </main>
+    </div>
+  );
+  if (!app) return null;
+
+  const { data, today, view } = app;
+  const { theme, mode } = data.settings;
+  const dark = mode === 'sombre' || (mode === 'auto' && deviceDark);
+  const plan = planRevisions(data, today);
+  const screens = {
+    jour: () => <Today app={app} plan={plan} />,
+    memoire: () => <Memory app={app} />,
+    etudes: () => <Studies app={app} plan={plan} />,
+    calendrier: () => <Calendar app={app} plan={plan} />,
+    budget: () => <Budget app={app} />,
+    sante: () => <Health app={app} />,
+    compte: () => <Account app={app} onReplace={replaceAll} />,
   };
-
-  useEffect(() => {
-    void attempt(async () => {
-      try {
-        const loaded = await load();
-        if (loaded.status === 'ready') setData(parseData(loaded.text));
-        else if (loaded.status === 'empty') setData(emptyData());
-        else setBlocked(loaded.setAside ? `Ton fichier de données est illisible. Il a été mis de côté sous le nom « ${loaded.setAside} », rien n'est effacé.` : 'Ton fichier de données a disparu, mais il reste des sauvegardes.');
-      } catch (e) {
-        setBlocked(textOf(e));
-      }
-    });
-  }, []);
-
-  const rename = (name: string) => {
-    if (!data) return;
-    const next = { ...data, profile: { ...data.profile, name } };
-    setData(next);
-    void attempt(async () => {
-      await save(next);
-      return 'Enregistré.';
-    });
-  };
-
-  const askImport = () => attempt(async () => {
-    const text = await pickImport();
-    if (text !== null) setPending({ data: parseData(text), kind: 'import', from: 'le fichier choisi' });
-  });
-
-  const askRestore = (name: string) => attempt(async () => {
-    setPending({ data: parseData(await readBackup(name)), kind: 'restauration', from: `la sauvegarde du ${backupLabel(name)}` });
-  });
-
-  const confirm = ({ data: next, kind }: Pending) => attempt(async () => {
-    await replace(next, kind);
-    setData(next);
-    setBlocked('');
-    setPending(null);
-    return 'Données remplacées.';
-  });
 
   return (
-    <main>
-      <h1>Astrolabe</h1>
-      {blocked && (
-        <section role="alert">
-          <h2>Tes données ne peuvent pas s'ouvrir</h2>
-          <p>{blocked}</p>
-          {backups.length > 0 && <button type="button" class="strong" onClick={() => askRestore(backups[0])}>Reprendre la dernière sauvegarde</button>}
-        </section>
-      )}
-      {data && (
-        <section>
-          <label for="name">Ton prénom</label>
-          <input id="name" value={data.profile.name} onInput={(e) => rename(e.currentTarget.value)} />
-        </section>
-      )}
-      {pending && (
-        <section role="alertdialog" aria-labelledby="replace-title">
-          <h2 id="replace-title">Remplacer tes données actuelles ?</h2>
-          <p>Elles seront remplacées par {pending.from}.{!blocked && ' Une sauvegarde de l\'état actuel est gardée.'}</p>
-          <div class="row">
-            <button type="button" class="strong" onClick={() => confirm(pending)}>Remplacer</button>
-            <button type="button" onClick={() => setPending(null)}>Annuler</button>
+    <div class={`cap t-${theme}${dark ? ' sombre' : ''}`}>
+      <div style="max-width: 1416px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px">
+        <Hero app={app} voyage={voyageOf(data, plan.sessions, today)} />
+        {saveError && <p class="warning" role="alert">Ta dernière modification n'a pas pu être enregistrée. {saveError}</p>}
+        <CaptureBar app={app} />
+        {screens[view.screen]()}
+      </div>
+      {editing && <EditDialog key={`${editing.list}-${editing.id}`} app={app} editing={editing} onClose={closeEditor} />}
+      <div aria-live="polite">
+        {toast && (
+          <div class="toast">
+            <span style="min-width: 0">{toast.text}</span>
+            <button type="button" class="button strong" style="background: #FFFFFF; color: #0C0F1A" onClick={() => app.change(() => toast.before)}>Annuler</button>
+            <button type="button" class="pencil" aria-label="Fermer le message" onClick={closeToast}><Cross color="#FFFFFF" /></button>
           </div>
-        </section>
-      )}
-      <p role="status">{info}</p>
-      {error && <p role="alert" class="bad">{error}</p>}
-      <section>
-        <h2>Tes données</h2>
-        <div class="row">
-          <button type="button" disabled={!data} onClick={() => attempt(async () => ((await exportData()) ? 'Export terminé.' : ''))}>Exporter</button>
-          <button type="button" onClick={askImport}>Importer</button>
-          <button type="button" onClick={() => attempt(openFolder)}>Ouvrir le dossier de mes données</button>
-        </div>
-        <h2>Sauvegardes</h2>
-        {backups.length === 0 && <p>Aucune pour l'instant.</p>}
-        <ul>
-          {backups.map((name) => (
-            <li key={name}>
-              <span>{backupLabel(name)}</span>
-              <button type="button" aria-label={`Restaurer la sauvegarde du ${backupLabel(name)}`} onClick={() => askRestore(name)}>Restaurer</button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+        )}
+      </div>
+    </div>
   );
 };

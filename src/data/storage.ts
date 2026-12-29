@@ -18,8 +18,28 @@ const queue = (job: () => Promise<void>): Promise<void> => {
 };
 
 export const load = () => invoke<Loaded>('load', { stamp: now() });
-export const save = (data: Data) => queue(() => invoke('save', { text: write(data), stamp: now() }));
-export const replace = (data: Data, kind: 'import' | 'restauration') => queue(() => invoke('replace', { text: write(data), kind, stamp: now() }));
+
+let waiting: { data: Data; done: Promise<void> } | null = null;
+
+/** Fast typing keeps only the latest state among the writes that have not started. */
+export const save = (data: Data): Promise<void> => {
+  if (waiting) {
+    waiting.data = data;
+    return waiting.done;
+  }
+  const slot = { data, done: Promise.resolve() };
+  waiting = slot;
+  slot.done = queue(() => {
+    if (waiting === slot) waiting = null;
+    return invoke('save', { text: write(slot.data), stamp: now() });
+  });
+  return slot.done;
+};
+
+export const replace = (data: Data, kind: 'import' | 'restauration') => {
+  waiting = null;
+  return queue(() => invoke('replace', { text: write(data), kind, stamp: now() }));
+};
 export const listBackups = () => invoke<string[]>('backups');
 export const readBackup = (name: string) => invoke<string>('read_backup', { name });
 export const exportData = () => last.then(() => invoke<boolean>('export_data', { name: `Astrolabe ${now().slice(0, 10)}.json` }));

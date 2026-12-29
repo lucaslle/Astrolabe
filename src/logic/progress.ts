@@ -1,14 +1,18 @@
-import type { Data, Habit, Subject } from '../data/model';
+import type { Data, Subject } from '../data/model';
 import { addDays, type Day } from './days';
 
-/** Days in a row up to today. A habit not ticked yet today keeps yesterday's streak. */
-export const streakOf = ({ days }: Habit, today: Day) => {
+/** Days in a row up to today. A day not ticked yet keeps yesterday's streak. */
+export const streakOf = (days: Day[], today: Day) => {
   const ticked = new Set(days);
   let date = ticked.has(today) ? today : addDays(today, -1);
   let streak = 0;
   for (; ticked.has(date); date = addDays(date, -1)) streak++;
   return streak;
 };
+
+/** Every day with something ticked. */
+export const activeDays = (data: Data): Day[] =>
+  [...data.habits.flatMap((h) => h.days), ...data.tasks.map((t) => t.doneOn), ...data.exams.flatMap((x) => Object.values(x.done)), ...data.goals.flatMap((g) => g.steps.map((s) => s.doneOn))].filter((day) => day !== null);
 
 /** Unfinished tasks stay from one day to the next, finished ones leave the day after. */
 export const tasksOn = (data: Data, today: Day) => data.tasks.filter((t) => t.doneOn === null || t.doneOn === today);
