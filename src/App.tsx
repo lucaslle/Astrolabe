@@ -9,7 +9,6 @@ import { Memory } from './screens/Memory';
 import { Studies } from './screens/Studies';
 import { Today } from './screens/Today';
 import { useAstrolabe } from './state';
-import { CaptureBar } from './ui/Capture';
 import { ExamplesNote } from './ui/ExamplesNote';
 import { DataTools } from './ui/DataTools';
 import { EditDialog } from './ui/EditDialog';
@@ -65,7 +64,6 @@ export const App = () => {
         <Hero app={app} voyage={voyageOf(data, plan.sessions, today)} />
         {saveError && <p class="warning" role="alert">Ta dernière modification n'a pas pu être enregistrée. {saveError}</p>}
         <UpdateNote updates={updates} />
-        <CaptureBar app={app} />
         {data.settings.examples && <ExamplesNote app={app} />}
         {screens[view.screen]()}
       </div>

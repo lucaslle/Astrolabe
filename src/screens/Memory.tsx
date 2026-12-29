@@ -1,9 +1,8 @@
 import type { Data } from '../data/model';
 import { potTotal } from '../logic/budget';
-import { freePlace } from '../logic/capture';
 import { type Day, daysBetween, dayText, monthOf } from '../logic/days';
 import { euro, plural } from '../logic/format';
-import { linkedNotes, matches, type Note, removeNote, unlink } from '../logic/notes';
+import { freePlace, linkedNotes, matches, type Note, removeNote, unlink } from '../logic/notes';
 import { plain } from '../logic/text';
 import type { App } from '../state';
 import { NOTE_KINDS } from '../theme';
@@ -74,7 +73,7 @@ export const Memory = ({ app }: { app: App }) => {
     results,
     noResult: !results.length,
     noNote: !open,
-    emptyText: data.notes.length ? 'Rien trouvé. Essaie un autre mot ou un autre filtre.' : 'Ta mémoire est vide. Note une première idée dans la barre au-dessus.',
+    emptyText: data.notes.length ? 'Rien trouvé. Essaie un autre mot ou un autre filtre.' : 'Ta mémoire est vide. Commence avec « Nouvelle note ».',
     filters: FILTERS.map((label) => ({
       label,
       on: view.filter === label,

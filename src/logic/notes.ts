@@ -17,3 +17,13 @@ export const removeNote = (data: Data, id: number): Data => ({
   notes: data.notes.filter((n) => n.id !== id).map((n) => ({ ...n, links: n.links.filter((link) => link !== id) })),
   events: data.events.map((e) => (e.note === id ? { ...e, note: null } : e)),
 });
+
+/** The freest place in the constellation, in % of the map, which is about twice as wide as tall. */
+export const freePlace = (notes: { x: number; y: number }[]) => {
+  let best = { x: 60, y: 14, free: notes.length ? -1 : Infinity };
+  for (let x = 8; x <= 92; x += 7) for (let y = 8; y <= 88; y += 8) {
+    const free = Math.min(...notes.map((n) => Math.hypot((n.x - x) * 2, n.y - y)));
+    if (notes.length && free > best.free) best = { x, y, free };
+  }
+  return { x: best.x, y: best.y };
+};
