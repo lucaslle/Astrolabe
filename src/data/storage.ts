@@ -46,5 +46,10 @@ export const exportData = () => last.then(() => invoke<boolean>('export_data', {
 export const pickImport = () => invoke<string | null>('pick_import');
 export const openFolder = () => invoke<void>('open_folder');
 
+export type NewVersion = { version: string; notes: string };
+export const checkUpdate = () => invoke<NewVersion | null>('check_update');
+/** The app restarts at the end, so this only comes back with an error. */
+export const installUpdate = () => last.then(() => invoke<void>('install_update', { stamp: now() }));
+
 /** Tauri closes the window once the handler is done, so pending writes finish first. */
 export const waitForSavesOnClose = () => getCurrentWindow().onCloseRequested(async () => { await last; });

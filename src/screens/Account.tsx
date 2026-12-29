@@ -8,6 +8,7 @@ import { DataTools, type Replace } from '../ui/DataTools';
 import { read, submit } from '../ui/events';
 import { Confirm } from '../ui/Modal';
 import { ThemePicker } from '../ui/ThemePicker';
+import { type Updates, VersionCard } from '../ui/Updates';
 
 const MODES: [Data['settings']['mode'], string][] = [
   ['clair', 'Clair'],
@@ -15,7 +16,7 @@ const MODES: [Data['settings']['mode'], string][] = [
   ['auto', 'Comme mon appareil'],
 ];
 
-export const Account = ({ app, onReplace }: { app: App; onReplace: Replace }) => {
+export const Account = ({ app, onReplace, updates }: { app: App; onReplace: Replace; updates: Updates }) => {
   const { data, today, change, changeWithUndo } = app;
   const { theme, mode } = data.settings;
   const [draft, setDraft] = useState(data.profile);
@@ -140,6 +141,7 @@ export const Account = ({ app, onReplace }: { app: App; onReplace: Replace }) =>
         </button>
         <DataTools onReplace={onReplace} />
       </section>
+      <VersionCard updates={updates} />
       {wiping && (
         <Confirm
           title="Tout vider ?"

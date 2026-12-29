@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod update;
+
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use astrolabe_store::{Loaded, Store};
@@ -138,6 +140,8 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(update::Waiting::default())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             app.manage(Mutex::new(Store::new(dir)));
@@ -153,7 +157,9 @@ fn main() {
             read_backup,
             export_data,
             pick_import,
-            open_folder
+            open_folder,
+            update::check_update,
+            update::install_update
         ])
         .run(tauri::generate_context!())
         .expect("Astrolabe n'a pas pu démarrer");

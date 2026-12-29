@@ -15,6 +15,7 @@ import { DataTools } from './ui/DataTools';
 import { EditDialog } from './ui/EditDialog';
 import { Hero } from './ui/Hero';
 import { Cross } from './ui/Icons';
+import { UpdateNote, useUpdates } from './ui/Updates';
 import { Welcome } from './ui/Welcome';
 
 const useDarkDevice = () => {
@@ -31,6 +32,7 @@ const useDarkDevice = () => {
 export const App = () => {
   const { app, blocked, isFirstRun, today, start, saveError, editing, toast, closeToast, closeEditor, replaceAll } = useAstrolabe();
   const deviceDark = useDarkDevice();
+  const updates = useUpdates(today);
 
   if (blocked) return (
     <div class={deviceDark ? 'cap t-soleil sombre' : 'cap t-soleil'}>
@@ -54,7 +56,7 @@ export const App = () => {
     calendrier: () => <Calendar app={app} plan={plan} />,
     budget: () => <Budget app={app} />,
     sante: () => <Health app={app} />,
-    compte: () => <Account app={app} onReplace={replaceAll} />,
+    compte: () => <Account app={app} onReplace={replaceAll} updates={updates} />,
   };
 
   return (
@@ -62,6 +64,7 @@ export const App = () => {
       <div style="max-width: 1416px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px">
         <Hero app={app} voyage={voyageOf(data, plan.sessions, today)} />
         {saveError && <p class="warning" role="alert">Ta dernière modification n'a pas pu être enregistrée. {saveError}</p>}
+        <UpdateNote updates={updates} />
         <CaptureBar app={app} />
         {data.settings.examples && <ExamplesNote app={app} />}
         {screens[view.screen]()}
